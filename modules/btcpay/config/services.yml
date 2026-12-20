@@ -1,0 +1,64 @@
+services:
+  _defaults:
+    public: true
+
+  # Module
+  prestashop.module.btcpay:
+    class: BTCPay
+
+  # Repositories
+  prestashop.module.btcpay.repository.install:
+    class: BTCPay\Repository\TableRepository
+    arguments:
+      - '@doctrine.dbal.default_connection'
+      - '%database_prefix%'
+
+  # Controllers
+  BTCPay\Controller\Admin\Improve\Payment\ConfigureController:
+    class: BTCPay\Controller\Admin\Improve\Payment\ConfigureController
+    arguments:
+      - '@prestashop.module.btcpay'
+      - '@validator'
+      - '@prestashop.module.btcpay.form_handler.server'
+      - '@prestashop.module.btcpay.form_handler.general'
+
+  # Form data provider
+  prestashop.module.btcpay.form.server.provider:
+    class: BTCPay\Form\ServerFormDataProvider
+  prestashop.module.btcpay.form.general.provider:
+    class: BTCPay\Form\GeneralFormDataProvider
+
+  # Form type
+  prestashop.module.btcpay.form.type.server:
+    class: BTCPay\Form\Type\ServerType
+    parent: 'form.type.translatable.aware'
+    public: true
+    tags: [{ name: form.type }]
+
+  prestashop.module.btcpay.form.type.general:
+    class: BTCPay\Form\Type\GeneralType
+    parent: 'form.type.translatable.aware'
+    public: true
+    tags: [{ name: form.type }]
+
+  # Form handler
+  prestashop.module.btcpay.form_handler.server:
+    class: PrestaShop\PrestaShop\Core\Form\Handler
+    arguments:
+      $formFactory: '@Symfony\Component\Form\FormFactoryInterface'
+      $hookDispatcher: '@prestashop.core.hook.dispatcher'
+      $formDataProvider: '@prestashop.module.btcpay.form.server.provider'
+      $form: 'BTCPay\Form\Type\ServerType'
+      $hookName: 'ServerType'
+      $formName: 'server-form'
+
+  # Form handler
+  prestashop.module.btcpay.form_handler.general:
+    class: PrestaShop\PrestaShop\Core\Form\Handler
+    arguments:
+      $formFactory: '@Symfony\Component\Form\FormFactoryInterface'
+      $hookDispatcher: '@prestashop.core.hook.dispatcher'
+      $formDataProvider: '@prestashop.module.btcpay.form.general.provider'
+      $form: 'BTCPay\Form\Type\GeneralType'
+      $hookName: 'GeneralType'
+      $formName: 'general-form'
